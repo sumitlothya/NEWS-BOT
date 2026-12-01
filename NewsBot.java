@@ -9,19 +9,12 @@ import java.util.*;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.*;
 
-/**
- * NewsBot: polls news feeds for one hour and posts new headlines to Discord.
- *
- * Setup:
- *   1. In Discord: Channel Settings > Integrations > Webhooks > New Webhook > Copy URL
- *   2. export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
- *   3. javac NewsBot.java && java NewsBot
- */
+
 public class NewsBot {
 
     static final String WEBHOOK = System.getenv("DISCORD_WEBHOOK_URL");
 
-    // Add or remove feeds here
+    
     static final List<String> FEEDS = List.of(
         "https://feeds.bbci.co.uk/news/world/rss.xml",
         "https://feeds.npr.org/1001/rss.xml",
@@ -71,7 +64,7 @@ public class NewsBot {
         postToDiscord("✅ NewsBot finished its run.");
     }
 
-    /** Downloads one feed and returns formatted lines for items not seen before. */
+    
     static List<String> fetchHeadlines(String url, Set<String> seen) throws Exception {
         HttpRequest req = HttpRequest.newBuilder(URI.create(url))
             .header("User-Agent", "NewsBot/1.0 (personal project)")
@@ -84,7 +77,7 @@ public class NewsBot {
         f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true); // safety
         Document doc = f.newDocumentBuilder().parse(new ByteArrayInputStream(res.body()));
 
-        // RSS uses <item>, Atom (Reddit) uses <entry>
+        
         NodeList nodes = doc.getElementsByTagName("item");
         boolean atom = false;
         if (nodes.getLength() == 0) {
@@ -115,7 +108,7 @@ public class NewsBot {
         return l.getLength() == 0 ? "" : ((Element) l.item(0)).getAttribute("href");
     }
 
-    /** Discord messages max out at 2000 chars, so batch lines under that. */
+    
     static void sendInChunks(List<String> lines) throws Exception {
         StringBuilder sb = new StringBuilder();
         for (String line : lines) {
